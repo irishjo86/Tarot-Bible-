@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Tarot Compendium</title>
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tarot">
+<meta name="theme-color" content="#080612">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --deep: #080612;
+  --ink: #120d1e;
+  --purple-dark: #1a1030;
+  --purple: #2b1d50;
+  --purple-mid: #3d2870;
+  --purple-light: #5c3f9e;
+  --gold: #c9a84c;
+  --gold-light: #e4c87a;
+  --gold-pale: #f0dda0;
+  --gold-dim: #6e5828;
+  --rose: #7a2d45;
+  --teal: #1a5f5f;
+  --parchment: #f2e8cc;
+  --text: #e2d5b8;
+  --text-dim: #8a7a5a;
+  --text-muted: #4a3f2a;
+  --border: rgba(201,168,76,0.18);
+  --border-bright: rgba(201,168,76,0.45);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--deep);
+  color:var(--text);
+  font-family:'EB Garamond',Georgia,serif;
+  font-size:16px;
+  line-height:1.75;
+  min-height:100vh;
+  cursor:default;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 40% at 50% -10%, rgba(61,40,112,0.7) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 60% at -10% 80%, rgba(26,95,95,0.2) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 110% 80%, rgba(122,45,69,0.2) 0%, transparent 60%);
+}
+/* Noise texture */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0.035;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size:200px 200px;
+}
+
+.app{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 16px 80px;}
+
+/* HEADER */
+header{text-align:center;padding:52px 16px 40px;position:relative;}
+header::after{content:'';display:block;width:320px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:28px auto 0;}
+.header-stars{font-size:18px;letter-spacing:14px;color:var(--gold-dim);margin-bottom:12px;opacity:0.8;}
+h1{
+  font-family:'Cinzel Decorative',serif;
+  font-size:clamp(1.5rem,4vw,2.6rem);
+  color:var(--gold-light);
+  letter-spacing:0.05em;
+  text-shadow:0 0 60px rgba(201,168,76,0.35),0 2px 8px rgba(0,0,0,0.6);
+  line-height:1.2;
+}
+.tagline{font-family:'Cinzel',serif;font-size:0.78rem;letter-spacing:0.28em;color:var(--text-dim);margin-top:10px;text-transform:uppercase;}
+
+/* NAV */
+nav{display:flex;justify-content:center;gap:4px;margin:36px 0 44px;flex-wrap:wrap;}
+.tab{
+  font-family:'Cinzel',serif;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;
+  background:rgba(27,16,48,0.6);border:1px solid var(--border);
+  color:var(--text-dim);padding:9px 15px;cursor:pointer;
+  transition:all 0.22s;position:relative;overflow:hidden;
+}
+.tab::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,168,76,0.08),transparent);opacity:0;transition:opacity 0.2s;}
+.tab:hover::before,.tab.active::before{opacity:1;}
+.tab:hover{border-color:var(--border-bright);color:var(--gold-light);}
+.tab.active{border-color:var(--gold);color:var(--gold-light);background:rgba(45,29,80,0.8);}
+
+/* SECTIONS */
+.section{display:none;animation:fadeIn 0.4s ease;}
+.section.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.section-title{
+  font-family:'Cinzel',serif;font-size:1rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:6px;display:flex;align-items:center;gap:12px;
+}
+.section-title::before,.section-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+.section-title::before{background:linear-gradient(90deg,transparent,var(--border));}
+.section-desc{text-align:center;color:var(--text-dim);font-style:italic;margin-bottom:36px;font-size:0.95rem;}
+
+/* CARD LIBRARY */
+.library-controls{display:flex;gap:10px;margin-bottom:28px;flex-wrap:wrap;align-items:center;}
+.search-box{
+  flex:1;min-width:180px;background:rgba(27,16,48,0.7);border:1px solid var(--border);
+  color:var(--text);font-family:'EB Garamond',serif;font-size:0.95rem;
+  padding:9px 14px;outline:none;transition:border-color 0.2s;
+}
+.search-box::placeholder{color:var(--text-muted);}
+.search-box:focus{border-color:var(--border-bright);}
+.filter-btn{
+  font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;
+  background:rgba(27,16,48,0.6);border:1px solid var(--border);color:var(--text-dim);
+  padding:9px 13px;cursor:pointer;transition:all 0.2s;white-space:nowrap;
+}
+.filter-btn.active,.filter-btn:hover{border-color:var(--border-bright);color:var(--gold-light);}
+
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;}
+.card-thumb{
+  background:rgba(20,12,38,0.8);border:1px solid var(--border);
+  padding:18px 12px 14px;cursor:pointer;transition:all 0.22s;
+  text-align:center;position:relative;overflow:hidden;
+}
+.card-thumb::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:0;transition:opacity 0.2s;}
+.card-thumb:hover{border-color:var(--border-bright);transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,0.4);}
+.card-thumb:hover::before{opacity:1;}
+.card-symbol{font-size:2.2rem;margin-bottom:8px;display:block;filter:drop-shadow(0 0 8px rgba(201,168,76,0.3));}
+.card-num{font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.1em;color:var(--text-muted);margin-bottom:3px;}
+.card-name{font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.05em;color:var(--gold-light);line-height:1.3;}
+.card-suit-label{font-size:0.65rem;color:var(--text-dim);margin-top:4px;font-style:italic;}
+
+/* CARD MODAL */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(4,2,12,0.88);z-index:100;
+  display:flex;align-items:center;justify-content:center;padding:16px;
+  opacity:0;pointer-events:none;transition:opacity 0.25s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{
+  background:linear-gradient(160deg,var(--purple-dark),var(--ink));
+  border:1px solid var(--border-bright);
+  max-width:640px;width:100%;max-height:90vh;overflow-y:auto;
+  padding:36px;position:relative;
+  box-shadow:0 0 80px rgba(201,168,76,0.12),0 20px 60px rgba(0,0,0,0.6);
+  animation:modalIn 0.3s ease;
+}
+@keyframes modalIn{from{transform:scale(0.94) translateY(10px);}to{transform:scale(1) translateY(0);}}
+.modal-close{
+  position:absolute;top:14px;right:16px;background:none;border:none;
+  color:var(--text-dim);font-size:1.4rem;cursor:pointer;line-height:1;
+  transition:color 0.2s;padding:4px 8px;
+}
+.modal-close:hover{color:var(--gold-light);}
+.modal-symbol{font-size:3.5rem;text-align:center;margin-bottom:10px;filter:drop-shadow(0 0 16px rgba(201,168,76,0.4));}
+.modal-num{font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:0.2em;color:var(--text-dim);text-align:center;text-transform:uppercase;}
+.modal-name{font-family:'Cinzel Decorative',serif;font-size:1.5rem;color:var(--gold-light);text-align:center;margin:8px 0 4px;line-height:1.2;}
+.modal-suit{font-family:'Cinzel',serif;font-size:0.75rem;letter-spacing:0.15em;color:var(--text-dim);text-align:center;text-transform:uppercase;margin-bottom:20px;}
+.modal-divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--gold-dim),transparent);margin:18px 0;}
+.modal-section-label{font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.18em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:8px;}
+.keywords{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;}
+.keyword{background:rgba(61,40,112,0.5);border:1px solid rgba(201,168,76,0.2);color:var(--gold-light);font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.08em;padding:4px 10px;text-transform:uppercase;}
+.modal-meaning{color:var(--text);margin-bottom:4px;}
+.modal-reversed{color:var(--text-dim);font-style:italic;}
+.element-row{display:flex;gap:20px;flex-wrap:wrap;margin-top:4px;}
+.element-item{font-size:0.85rem;color:var(--text-dim);}
+.element-item strong{color:var(--gold-light);font-weight:400;font-family:'Cinzel',serif;font-size:0.72rem;letter-spacing:0.1em;display:block;text-transform:uppercase;margin-bottom:2px;}
+
+/* DAILY DRAW */
+.daily-area{display:flex;flex-direction:column;align-items:center;gap:32px;}
+.daily-card-container{width:200px;height:340px;perspective:1000px;cursor:pointer;}
+.daily-card-inner{
+  width:100%;height:100%;position:relative;transform-style:preserve-3d;
+  transition:transform 0.7s cubic-bezier(0.4,0.2,0.2,1.0);
+}
+.daily-card-inner.flipped{transform:rotateY(180deg);}
+.card-face,.card-back{
+  position:absolute;inset:0;backface-visibility:hidden;
+  border:1px solid var(--border-bright);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:20px;
+}
+.card-back{
+  background:linear-gradient(160deg,var(--purple),var(--purple-dark));
+  cursor:pointer;
+}
+.card-back-pattern{
+  width:140px;height:260px;border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;position:relative;
+  background:repeating-linear-gradient(45deg,rgba(201,168,76,0.04) 0px,rgba(201,168,76,0.04) 1px,transparent 1px,transparent 8px);
+}
+.card-back-symbol{font-size:3rem;filter:drop-shadow(0 0 12px rgba(201,168,76,0.4));}
+.card-back-text{font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.15em;color:var(--gold-dim);text-transform:uppercase;margin-top:14px;}
+.card-face{
+  background:linear-gradient(160deg,var(--purple-dark),var(--ink));
+  transform:rotateY(180deg);
+  text-align:center;
+}
+.daily-symbol{font-size:3rem;margin-bottom:12px;filter:drop-shadow(0 0 14px rgba(201,168,76,0.4));}
+.daily-name{font-family:'Cinzel Decorative',serif;font-size:1rem;color:var(--gold-light);line-height:1.3;margin-bottom:6px;}
+.daily-suit{font-family:'Cinzel',serif;font-size:0.62rem;letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase;}
+.daily-draw-btn{
+  font-family:'Cinzel',serif;font-size:0.78rem;letter-spacing:0.15em;text-transform:uppercase;
+  background:rgba(45,29,80,0.7);border:1px solid var(--border-bright);color:var(--gold-light);
+  padding:12px 28px;cursor:pointer;transition:all 0.25s;
+}
+.daily-draw-btn:hover{background:rgba(61,40,112,0.8);box-shadow:0 0 20px rgba(201,168,76,0.15);}
+.daily-meaning-box{
+  max-width:520px;width:100%;background:rgba(20,12,38,0.7);border:1px solid var(--border);
+  padding:24px 28px;opacity:0;transition:opacity 0.4s 0.3s;
+}
+.daily-meaning-box.show{opacity:1;}
+.daily-date{font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.18em;color:var(--text-muted);text-transform:uppercase;margin-bottom:12px;}
+.daily-orientation{font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:0.12em;color:var(--rose);text-transform:uppercase;margin-bottom:10px;}
+.daily-question{font-style:italic;color:var(--gold-pale);margin-top:16px;font-size:0.95rem;}
+
+/* SPREADS */
+.spreads-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:40px;}
+.spread-card{
+  background:rgba(20,12,38,0.8);border:1px solid var(--border);
+  padding:22px;cursor:pointer;transition:all 0.22s;
+}
+.spread-card:hover{border-color:var(--border-bright);transform:translateY(-2px);}
+.spread-icon{font-size:1.8rem;margin-bottom:10px;}
+.spread-title{font-family:'Cinzel',serif;font-size:0.88rem;letter-spacing:0.1em;color:var(--gold-light);margin-bottom:6px;}
+.spread-cards-count{font-size:0.75rem;color:var(--text-dim);margin-bottom:8px;font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase;}
+.spread-desc{font-size:0.88rem;color:var(--text-dim);line-height:1.6;}
+.spread-detail{display:none;background:rgba(20,12,38,0.8);border:1px solid var(--border-bright);padding:28px 24px;margin-top:8px;}
+.spread-detail.open{display:block;animation:fadeIn 0.3s ease;}
+.spread-layout{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0;justify-content:center;}
+.spread-position{
+  background:rgba(45,29,80,0.6);border:1px solid var(--border);
+  padding:12px 14px;min-width:120px;flex:1;max-width:180px;
+}
+.pos-num{font-family:'Cinzel',serif;font-size:0.62rem;letter-spacing:0.1em;color:var(--gold-dim);text-transform:uppercase;margin-bottom:4px;}
+.pos-name{font-family:'Cinzel',serif;font-size:0.8rem;color:var(--gold-light);margin-bottom:6px;}
+.pos-meaning{font-size:0.82rem;color:var(--text-dim);line-height:1.5;}
+.back-btn{
+  font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;
+  background:none;border:1px solid var(--border);color:var(--text-dim);
+  padding:8px 16px;cursor:pointer;transition:all 0.2s;margin-bottom:20px;
+}
+.back-btn:hover{border-color:var(--border-bright);color:var(--gold-light);}
+
+/* FLASHCARDS */
+.flashcard-area{display:flex;flex-direction:column;align-items:center;gap:28px;}
+.flashcard-container{width:280px;height:400px;perspective:1200px;cursor:pointer;}
+.flashcard-inner{
+  width:100%;height:100%;position:relative;transform-style:preserve-3d;
+  transition:transform 0.6s cubic-bezier(0.4,0.2,0.2,1.0);
+}
+.flashcard-inner.flipped{transform:rotateY(180deg);}
+.fc-front,.fc-back{
+  position:absolute;inset:0;backface-visibility:hidden;
+  border:1px solid var(--border-bright);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px 20px;text-align:center;
+  background:linear-gradient(160deg,var(--purple-dark),var(--ink));
+}
+.fc-back{transform:rotateY(180deg);}
+.fc-symbol{font-size:3.8rem;margin-bottom:16px;filter:drop-shadow(0 0 14px rgba(201,168,76,0.4));}
+.fc-question{font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:0.15em;color:var(--text-dim);text-transform:uppercase;margin-bottom:20px;}
+.fc-answer-name{font-family:'Cinzel Decorative',serif;font-size:1.3rem;color:var(--gold-light);margin-bottom:10px;line-height:1.3;}
+.fc-keywords-small{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:10px;}
+.fc-kw{font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.06em;color:var(--text-dim);border:1px solid var(--border);padding:3px 8px;}
+.fc-hint{font-size:0.8rem;color:var(--text-dim);font-style:italic;margin-top:8px;}
+.fc-controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.fc-btn{
+  font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;
+  background:rgba(27,16,48,0.7);border:1px solid var(--border);color:var(--text-dim);
+  padding:9px 18px;cursor:pointer;transition:all 0.2s;
+}
+.fc-btn:hover,.fc-btn.primary{border-color:var(--border-bright);color:var(--gold-light);}
+.fc-btn.primary{background:rgba(45,29,80,0.8);}
+.fc-progress{font-family:'Cinzel',serif;font-size:0.68rem;letter-spacing:0.12em;color:var(--text-dim);text-align:center;}
+.fc-score{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;}
+.score-item{text-align:center;}
+.score-num{font-family:'Cinzel Decorative',serif;font-size:1.6rem;color:var(--gold-light);}
+.score-label{font-family:'Cinzel',serif;font-size:0.6rem;letter-spacing:0.1em;color:var(--text-dim);text-transform:uppercase;}
+.fc-filter{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:8px;}
+
+/* JOURNAL */
+.journal-area{max-width:680px;margin:0 auto;}
+.journal-entry-form{background:rgba(20,12,38,0.7);border:1px solid var(--border);padding:24px;margin-bottom:32px;}
+.journal-row{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+.journal-input,.journal-select,.journal-textarea{
+  background:rgba(27,16,48,0.7);border:1px solid var(--border);color:var(--text);
+  font-family:'EB Garamond',serif;font-size:0.95rem;padding:9px 13px;outline:none;
+  transition:border-color 0.2s;width:100%;
+}
+.journal-input:focus,.journal-select:focus,.journal-textarea:focus{border-color:var(--border-bright);}
+.journal-select option{background:var(--purple-dark);}
+.journal-textarea{resize:vertical;min-height:100px;line-height:1.7;}
+.journal-label{font-family:'Cinzel',serif;font-size:0.65rem;letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase;margin-bottom:5px;display:block;}
+.journal-save-btn{
+  font-family:'Cinzel',serif;font-size:0.72rem;letter-spacing:0.15em;text-transform:uppercase;
+  background:rgba(45,29,80,0.8);border:1px solid var(--border-bright);color:var(--gold-light);
+  padding:11px 24px;cursor:pointer;transition:all 0.2s;
+}
+.journal-save-btn:hover{background:rgba(61,40,112,0.9);box-shadow:0 0 16px rgba(201,168,76,0.12);}
+.journal-entries{display:flex;flex-direction:column;gap:14px;}
+.journal-entry{background:rgba(20,12,38,0.7);border:1px solid var(--border);padding:20px 22px;}
+.entry-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:10px;}
+.entry-date{font-family:'Cinzel',serif;font-size:0.62rem;letter-spacing:0.1em;color:var(--text-muted);text-transform:uppercase;}
+.entry-card{font-family:'Cinzel',serif;font-size:0.82rem;color:var(--gold-light);}
+.entry-spread{font-size:0.78rem;color:var(--text-dim);font-style:italic;margin-bottom:8px;}
+.entry-notes{font-size:0.9rem;color:var(--text);line-height:1.65;}
+.entry-delete{background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem;padding:0 4px;transition:color 0.2s;}
+.entry-delete:hover{color:var(--rose);}
+.no-entries{text-align:center;color:var(--text-dim);font-style:italic;padding:32px;}
+
+/* READING TIPS */
+.tips-area{max-width:720px;margin:0 auto;}
+.tip-section{margin-bottom:40px;}
+.tip-section-title{
+  font-family:'Cinzel',serif;font-size:0.85rem;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border);
+}
+.tip-block{background:rgba(20,12,38,0.6);border-left:2px solid var(--gold-dim);padding:16px 20px;margin-bottom:12px;}
+.tip-title{font-family:'Cinzel',serif;font-size:0.8rem;letter-spacing:0.08em;color:var(--gold-light);margin-bottom:6px;}
+.tip-body{font-size:0.9rem;color:var(--text-dim);line-height:1.7;}
+.tip-highlight{color:var(--gold-pale);font-style:italic;}
+.ethics-box{background:rgba(122,45,69,0.15);border:1px solid rgba(122,45,69,0.35);padding:20px 22px;margin-top:12px;}
+.ethics-title{font-family:'Cinzel',serif;font-size:0.78rem;letter-spacing:0.12em;color:var(--rose);text-transform:uppercase;margin-bottom:10px;}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:var(--deep);}
+::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:2px;}
+
+/* Utility */
+.hidden{display:none!important;}
+.text-center{text-align:center;}
+.mt-8{margin-top:8px;}
+.mt-16{margin-top:16px;}
+.mb-0{margin-bottom:0!important;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="header-stars">✦ ✧ ✦</div>
+  <h1>The Tarot Compendium</h1>
+  <p class="tagline">A Beginner's Guide to the 78 Cards</p>
+</header>
+
+<nav>
+  <button class="tab active" onclick="showSection('daily')">☽ Daily Draw</button>
+  <button class="tab" onclick="showSection('library')">✦ Card Library</button>
+  <button class="tab" onclick="showSection('spreads')">⊕ Spreads</button>
+  <button class="tab" onclick="showSection('flashcards')">◈ Flashcards</button>
+  <button class="tab" onclick="showSection('journal')">✎ Journal</button>
+  <button class="tab" onclick="showSection('tips')">☿ Reading Tips</button>
+</nav>
+
+<!-- DAILY DRAW -->
+<div id="daily" class="section active">
+  <p class="section-title">Daily Draw</p>
+  <p class="section-desc">Draw one card each day for reflection and practice</p>
+  <div class="daily-area">
+    <div class="daily-card-container" onclick="flipDailyCard()">
+      <div class="daily-card-inner" id="dailyCardInner">
+        <div class="card-back">
+          <div class="card-back-pattern">
+            <div>
+              <div class="card-back-symbol">✦</div>
+              <div class="card-back-text">Tap to reveal</div>
+            </div>
+          </div>
+        </div>
+        <div class="card-face" id="dailyCardFace">
+          <div class="daily-symbol" id="dailySymbol"></div>
+          <div class="daily-name" id="dailyName"></div>
+          <div class="daily-suit" id="dailySuit"></div>
+        </div>
+      </div>
+    </div>
+    <button class="daily-draw-btn" onclick="drawDailyCard()">✦ Draw New Card</button>
+    <div class="daily-meaning-box" id="dailyMeaning">
+      <div class="daily-date" id="dailyDate"></div>
+      <div class="daily-orientation" id="dailyOrientation"></div>
+      <div id="dailyMeaningText"></div>
+      <div class="daily-question" id="dailyQuestion"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LIBRARY -->
+<div id="library" class="section">
+  <p class="section-title">Card Library</p>
+  <p class="section-desc">Tap any card to explore its full meaning</p>
+  <div class="library-controls">
+    <input class="search-box" type="text" placeholder="Search cards..." oninput="filterCards()" id="cardSearch">
+    <button class="filter-btn active" onclick="setFilter('all',this)">All 78</button>
+    <button class="filter-btn" onclick="setFilter('major',this)">Major Arcana</button>
+    <button class="filter-btn" onclick="setFilter('wands',this)">Wands</button>
+    <button class="filter-btn" onclick="setFilter('cups',this)">Cups</button>
+    <button class="filter-btn" onclick="setFilter('swords',this)">Swords</button>
+    <button class="filter-btn" onclick="setFilter('pentacles',this)">Pentacles</button>
+  </div>
+  <div class="cards-grid" id="cardsGrid"></div>
+</div>
+
+<!-- SPREADS -->
+<div id="spreads" class="section">
+  <p class="section-title">Spread Guides</p>
+  <p class="section-desc">Learn the most common layouts for reading tarot</p>
+  <div id="spreadsListView">
+    <div class="spreads-list" id="spreadsList"></div>
+  </div>
+  <div id="spreadDetailView" class="hidden"></div>
+</div>
+
+<!-- FLASHCARDS -->
+<div id="flashcards" class="section">
+  <p class="section-title">Flashcard Practice</p>
+  <p class="section-desc">Tap the card to reveal — test your knowledge</p>
+  <div class="flashcard-area">
+    <div class="fc-filter" id="fcFilter">
+      <button class="fc-btn primary" onclick="setFcFilter('all',this)">All 78</button>
+      <button class="fc-btn" onclick="setFcFilter('major',this)">Major</button>
+      <button class="fc-btn" onclick="setFcFilter('wands',this)">Wands</button>
+      <button class="fc-btn" onclick="setFcFilter('cups',this)">Cups</button>
+      <button class="fc-btn" onclick="setFcFilter('swords',this)">Swords</button>
+      <button class="fc-btn" onclick="setFcFilter('pentacles',this)">Pentacles</button>
+    </div>
+    <div class="fc-score">
+      <div class="score-item"><div class="score-num" id="fcCorrect">0</div><div class="score-label">Known</div></div>
+      <div class="score-item"><div class="score-num" id="fcRemaining">0</div><div class="score-label">Remaining</div></div>
+      <div class="score-item"><div class="score-num" id="fcTotal">0</div><div class="score-label">Total</div></div>
+    </div>
+    <div class="flashcard-container" onclick="flipFlashcard()">
+      <div class="flashcard-inner" id="flashcardInner">
+        <div class="fc-front" id="fcFront">
+          <div class="fc-symbol" id="fcSymbol"></div>
+          <div class="fc-question">What card is this?</div>
+          <div class="fc-hint" id="fcHint"></div>
+        </div>
+        <div class="fc-back" id="fcBack">
+          <div class="fc-answer-name" id="fcName"></div>
+          <div class="fc-question" id="fcSuitLabel"></div>
+          <div class="fc-keywords-small" id="fcKeywords"></div>
+        </div>
+      </div>
+    </div>
+    <p class="fc-progress" id="fcProgress"></p>
+    <div class="fc-controls">
+      <button class="fc-btn" onclick="markFlashcard(false)">✗ Still learning</button>
+      <button class="fc-btn primary" onclick="markFlashcard(true)">✓ Got it</button>
+      <button class="fc-btn" onclick="shuffleFlashcards()">↺ Shuffle</button>
+    </div>
+  </div>
+</div>
+
+<!-- JOURNAL -->
+<div id="journal" class="section">
+  <p class="section-title">Reading Journal</p>
+  <p class="section-desc">Record your readings and reflections</p>
+  <div class="journal-area">
+    <div class="journal-entry-form">
+      <div class="journal-row">
+        <div style="flex:1">
+          <label class="journal-label">Card Drawn</label>
+          <select class="journal-select" id="jCard"><option value="">Choose a card...</option></select>
+        </div>
+        <div style="flex:1">
+          <label class="journal-label">Spread Used</label>
+          <select class="journal-select" id="jSpread">
+            <option value="">No specific spread</option>
+            <option>Single Card</option>
+            <option>Three Card (Past/Present/Future)</option>
+            <option>Celtic Cross</option>
+            <option>Five Card Horseshoe</option>
+            <option>The Star Spread</option>
+            <option>Relationship Spread</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-bottom:14px">
+        <label class="journal-label">Orientation</label>
+        <select class="journal-select" id="jOrientation">
+          <option value="upright">Upright</option>
+          <option value="reversed">Reversed</option>
+        </select>
+      </div>
+      <div style="margin-bottom:14px">
+        <label class="journal-label">Your Question or Intention</label>
+        <input class="journal-input" type="text" id="jQuestion" placeholder="What were you asking about?">
+      </div>
+      <div style="margin-bottom:18px">
+        <label class="journal-label">Notes & Reflections</label>
+        <textarea class="journal-textarea" id="jNotes" placeholder="What came up for you? What stood out? How does this card feel relevant to your situation..."></textarea>
+      </div>
+      <button class="journal-save-btn" onclick="saveJournalEntry()">✦ Save Entry</button>
+    </div>
+    <div class="journal-entries" id="journalEntries"><p class="no-entries">No entries yet — draw a card and start reflecting.</p></div>
+  </div>
+</div>
+
+<!-- READING TIPS -->
+<div id="tips" class="section">
+  <p class="section-title">Reading Tips</p>
+  <p class="section-desc">How to read tarot — for yourself and for others</p>
+  <div class="tips-area" id="tipsContent"></div>
+</div>
+
+</div><!-- end app -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="cardModal">
+    <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    <div class="modal-symbol" id="mSymbol"></div>
+    <div class="modal-num" id="mNum"></div>
+    <div class="modal-name" id="mName"></div>
+    <div class="modal-suit" id="mSuit"></div>
+    <div class="modal-divider"></div>
+    <div class="modal-section-label">Keywords</div>
+    <div class="keywords" id="mKeywords"></div>
+    <div class="modal-divider"></div>
+    <div class="modal-section-label">Upright Meaning</div>
+    <p class="modal-meaning" id="mMeaning"></p>
+    <div class="modal-divider"></div>
+    <div class="modal-section-label">Reversed Meaning</div>
+    <p class="modal-reversed" id="mReversed"></p>
+    <div class="modal-divider"></div>
+    <div class="element-row" id="mElements"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// CARD DATA — All 78 Cards
+// ============================================================
+const CARDS = [
+  // MAJOR ARCANA
+  {id:0,name:"The Fool",num:"0",suit:"major",symbol:"🌟",keywords:["beginnings","spontaneity","innocence","freedom","leap of faith"],meaning:"The Fool heralds new beginnings and the excitement of uncharted territory. It encourages you to step off the edge with trust, embrace the unknown, and approach life with an open heart and beginner's mind.",reversed:"Recklessness, naivety, poor judgement. You may be taking unnecessary risks or refusing to look before you leap. A reminder to temper enthusiasm with some groundedness.",element:"Air",planet:"Uranus",numerology:"0"},
+  {id:1,name:"The Magician",num:"I",suit:"major",symbol:"⚡",keywords:["willpower","skill","resourcefulness","manifestation","action"],meaning:"The Magician represents your ability to channel all four elements — wands, cups, swords, pentacles — to manifest your desires. You have everything you need. The power is in your hands.",reversed:"Manipulation, untapped potential, poor planning. Skills are present but not being used wisely, or there is a sense of trickery at play.",element:"Air/Fire",planet:"Mercury",numerology:"1"},
+  {id:2,name:"The High Priestess",num:"II",suit:"major",symbol:"🌙",keywords:["intuition","mystery","inner knowledge","the subconscious","patience"],meaning:"The High Priestess sits at the threshold between the seen and unseen. She invites you to trust your instincts, look inward, and access the deep well of knowledge that lives within you.",reversed:"Secrets, repressed intuition, disconnection from inner voice. Something is hidden, either from you or by you. Time to listen more deeply.",element:"Water",planet:"Moon",numerology:"2"},
+  {id:3,name:"The Empress",num:"III",suit:"major",symbol:"🌸",keywords:["fertility","abundance","nurturing","nature","creativity"],meaning:"The Empress is the great mother — abundant, sensual, creative, and grounded. She speaks of fertility in all senses: creative projects, relationships, physical wellbeing, and connection with the natural world.",reversed:"Creative blocks, dependence, neglect of self. Overgiving at the expense of your own nurturing, or smothering rather than supporting.",element:"Earth",planet:"Venus",numerology:"3"},
+  {id:4,name:"The Emperor",num:"IV",suit:"major",symbol:"🏔️",keywords:["authority","structure","stability","fatherhood","control"],meaning:"The Emperor brings order, discipline, and grounded authority. He represents the structures and systems that create security — career, family, practical planning. A call to lead with confidence.",reversed:"Domination, rigidity, lack of control. An authority figure may be overbearing, or you may be too inflexible in your thinking.",element:"Fire",planet:"Aries/Mars",numerology:"4"},
+  {id:5,name:"The Hierophant",num:"V",suit:"major",symbol:"⛪",keywords:["tradition","institutions","conformity","spiritual guidance","shared beliefs"],meaning:"The Hierophant represents tradition, organised spirituality, and social conventions. He can signify a mentor or teacher, or the guidance found in established systems of knowledge.",reversed:"Rebellion, unorthodoxy, challenging the status quo. Sometimes a needed shakeup of old dogma; other times, a sign of stubbornness.",element:"Earth",planet:"Taurus/Venus",numerology:"5"},
+  {id:6,name:"The Lovers",num:"VI",suit:"major",symbol:"💫",keywords:["love","union","choices","values","alignment"],meaning:"More than romantic love, The Lovers card represents alignment of values, meaningful choices, and the unions we form. It asks: what do you truly value, and are your choices reflecting that?",reversed:"Disharmony, imbalance, misalignment. A relationship or situation may feel out of sync, or a major choice is being avoided.",element:"Air",planet:"Gemini/Mercury",numerology:"6"},
+  {id:7,name:"The Chariot",num:"VII",suit:"major",symbol:"🏆",keywords:["determination","control","victory","ambition","willpower"],meaning:"The Chariot heralds success achieved through focus, discipline, and sheer will. Two opposing forces have been harnessed and directed forward. Momentum, triumph, and self-mastery.",reversed:"Lack of direction, aggression, loss of control. You may be forcing outcomes rather than steering skillfully, or feel pulled in opposing directions.",element:"Water",planet:"Cancer/Moon",numerology:"7"},
+  {id:8,name:"Strength",num:"VIII",suit:"major",symbol:"🦁",keywords:["courage","patience","compassion","inner strength","resilience"],meaning:"Strength shows a gentle figure taming a lion — not through force, but through love and patience. Inner courage, emotional resilience, and the quiet power of compassion over brute force.",reversed:"Self-doubt, weakness, lack of confidence. Inner critics may be loud. The lion is there — you just need to trust you can handle it.",element:"Fire",planet:"Leo/Sun",numerology:"8"},
+  {id:9,name:"The Hermit",num:"IX",suit:"major",symbol:"🕯️",keywords:["solitude","introspection","guidance","searching","withdrawal"],meaning:"The Hermit retreats from the world to seek inner truth. A period of solitude, inner searching, and quiet wisdom. Sometimes we need to withdraw to truly see clearly.",reversed:"Isolation, loneliness, withdrawal from the world. The solitude has tipped into disconnection. Time to re-emerge and share your light.",element:"Earth",planet:"Virgo/Mercury",numerology:"9"},
+  {id:10,name:"Wheel of Fortune",num:"X",suit:"major",symbol:"☸️",keywords:["cycles","fate","turning points","luck","change"],meaning:"The Wheel of Fortune reminds us that life moves in cycles. What goes up comes down, and what is down will rise again. A major turning point or shift in fortune is at hand.",reversed:"Resistance to change, bad luck, feeling stuck in a cycle. The wheel is turning but you may be fighting it rather than flowing with it.",element:"Fire",planet:"Jupiter",numerology:"10"},
+  {id:11,name:"Justice",num:"XI",suit:"major",symbol:"⚖️",keywords:["fairness","truth","cause and effect","law","balance"],meaning:"Justice speaks of truth, fairness, and karmic consequence. Every action has a result. A legal matter, ethical decision, or situation requiring clear-headed honesty is at the forefront.",reversed:"Unfairness, dishonesty, refusal to take accountability. Justice is being avoided or manipulated. Examine where you are not being honest.",element:"Air",planet:"Libra/Venus",numerology:"11"},
+  {id:12,name:"The Hanged Man",num:"XII",suit:"major",symbol:"🙃",keywords:["suspension","sacrifice","surrender","new perspective","waiting"],meaning:"The Hanged Man willingly suspends himself — a voluntary pause to gain a different view. Letting go of control, surrendering to the process, and finding wisdom in waiting.",reversed:"Stalling, resistance, martyrdom. The pause has become stagnation. You may be sacrificing without purpose or refusing to accept a necessary shift.",element:"Water",planet:"Neptune",numerology:"12"},
+  {id:13,name:"Death",num:"XIII",suit:"major",symbol:"🌑",keywords:["endings","transformation","transition","letting go","rebirth"],meaning:"Death rarely means literal death — it is the card of profound transformation. Something must end for something new to begin. The clearing away of what no longer serves to make room for growth.",reversed:"Resistance to change, stagnation, fear of endings. Clinging to what has already run its course. A transformation is being blocked.",element:"Water",planet:"Scorpio/Pluto",numerology:"13"},
+  {id:14,name:"Temperance",num:"XIV",suit:"major",symbol:"🏺",keywords:["balance","moderation","patience","purpose","middle path"],meaning:"Temperance pours water between two cups, blending and balancing. Moderation, patience, and the art of finding the middle path. Integration of opposites. Long-term vision over short-term impulse.",reversed:"Imbalance, excess, lack of patience. Things are out of proportion. A tendency to go to extremes is creating friction.",element:"Fire",planet:"Sagittarius/Jupiter",numerology:"14"},
+  {id:15,name:"The Devil",num:"XV",suit:"major",symbol:"⛓️",keywords:["bondage","materialism","shadow self","addiction","restriction"],meaning:"The Devil shows two figures chained — yet the chains are loose. It speaks to the traps we create for ourselves: unhealthy attachments, compulsions, and the shadow parts of our nature. Awareness is the first step to freedom.",reversed:"Release, reclaiming power, breaking free. A pattern or addiction is being broken. The chains have been recognised and removed.",element:"Earth",planet:"Capricorn/Saturn",numerology:"15"},
+  {id:16,name:"The Tower",num:"XVI",suit:"major",symbol:"⚡",keywords:["upheaval","sudden change","revelation","chaos","breakthrough"],meaning:"The Tower is struck by lightning — sudden, dramatic change that shatters false structures. Uncomfortable but necessary upheaval that clears away what was built on unstable foundations. After the storm, clarity.",reversed:"Avoiding disaster, fear of change, delaying the inevitable. A crisis is being postponed rather than confronted, or the impact is being softened.",element:"Fire",planet:"Mars",numerology:"16"},
+  {id:17,name:"The Star",num:"XVII",suit:"major",symbol:"⭐",keywords:["hope","inspiration","serenity","renewal","faith"],meaning:"After the Tower's destruction comes The Star — hope, healing, and renewal. A calm hand pours water into the earth and pool. Trust that the universe is supporting you. Inspiration and clarity return.",reversed:"Despair, lost faith, disconnection. Hope feels distant. A reminder to look up even when things feel dark.",element:"Air",planet:"Aquarius/Uranus",numerology:"17"},
+  {id:18,name:"The Moon",num:"XVIII",suit:"major",symbol:"🌕",keywords:["illusion","fear","subconscious","confusion","the unknown"],meaning:"The Moon illuminates what lives in shadow — fears, illusions, and the murky waters of the subconscious. Things are not as they appear. Pay attention to dreams and intuitive whispers in uncertain times.",reversed:"Release of fear, clarity emerging, facing illusions. Confusion begins to lift. Hidden truths come to light.",element:"Water",planet:"Pisces/Neptune",numerology:"18"},
+  {id:19,name:"The Sun",num:"XIX",suit:"major",symbol:"☀️",keywords:["joy","success","vitality","optimism","clarity"],meaning:"The Sun is one of the most joyful cards in the deck. Warmth, success, vitality, and clarity. Things are going well — enjoy it. Confidence, happiness, and abundance are shining through.",reversed:"Blocked happiness, pessimism, unrealistic expectations. Joy is dimmed — perhaps by self-doubt or external circumstances — but it's still there.",element:"Fire",planet:"Sun",numerology:"19"},
+  {id:20,name:"Judgement",num:"XX",suit:"major",symbol:"🎺",keywords:["reflection","reckoning","awakening","absolution","transition"],meaning:"Judgement calls you to reflect honestly on your life and choices. A major reckoning, awakening, or calling to a new purpose. Forgiving the past and rising to meet who you are becoming.",reversed:"Self-doubt, refusal of the call, harsh self-judgement. You may be too critical of yourself or avoiding an important decision or transformation.",element:"Fire",planet:"Pluto",numerology:"20"},
+  {id:21,name:"The World",num:"XXI",suit:"major",symbol:"🌍",keywords:["completion","integration","accomplishment","wholeness","travel"],meaning:"The World signals completion, wholeness, and the successful end of a major cycle. You have come full circle. Achievement, integration, and the satisfaction of a journey completed. What comes next begins from here.",reversed:"Incomplete work, shortcuts, feeling unfulfilled. The finish line is close but something remains unresolved. Avoid cutting corners.",element:"Earth",planet:"Saturn",numerology:"21"},
+
+  // WANDS
+  {id:22,name:"Ace of Wands",num:"Ace",suit:"wands",symbol:"🔥",keywords:["new spark","inspiration","potential","creation","passion"],meaning:"The Ace of Wands is pure creative fire — a burst of inspiration and the first spark of a new venture, idea, or passion. Say yes to what excites you.",reversed:"Delays, creative blocks, lack of motivation. The spark is there but something is dampening it.",element:"Fire",planet:"",numerology:"1"},
+  {id:23,name:"Two of Wands",num:"II",suit:"wands",symbol:"🌐",keywords:["future planning","vision","discovery","choices","boldness"],meaning:"Standing at the threshold, planning the next move. The world is in your hands — literally. Bold vision, long-term planning, and the decision to step beyond the familiar.",reversed:"Lack of planning, fear of the unknown, bad overseas news. Holding back from expansion.",element:"Fire",planet:"Mars in Aries",numerology:"2"},
+  {id:24,name:"Three of Wands",num:"III",suit:"wands",symbol:"⛵",keywords:["expansion","foresight","overseas","progress","leadership"],meaning:"Your ships have set sail. Expansion is underway and progress is being made. Leadership, foresight, and the reward of setting ambitious plans in motion.",reversed:"Obstacles to growth, delays, lack of foresight. Plans are stalling or returning with unexpected complications.",element:"Fire",planet:"Sun in Aries",numerology:"3"},
+  {id:25,name:"Four of Wands",num:"IV",suit:"wands",symbol:"🎉",keywords:["celebration","homecoming","community","harmony","milestones"],meaning:"A joyful card of celebration and homecoming. Milestones reached, community gathering, a happy occasion or period of harmony and stability. Enjoy the fruits of your work.",reversed:"Disrupted harmony, cancelled celebration, tension at home. The joy is there but something is casting a shadow.",element:"Fire",planet:"Venus in Aries",numerology:"4"},
+  {id:26,name:"Five of Wands",num:"V",suit:"wands",symbol:"⚔️",keywords:["conflict","competition","disagreement","chaos","diversity"],meaning:"Five figures clash with their wands — not to cause harm, but in the chaos of competition and disagreement. Creative conflict, debate, or a situation where many voices aren't yet in harmony.",reversed:"Avoiding conflict, inner tension, end of conflict. Differences may be smoothed over — or an argument that needed to happen finally occurs.",element:"Fire",planet:"Saturn in Leo",numerology:"5"},
+  {id:27,name:"Six of Wands",num:"VI",suit:"wands",symbol:"🏅",keywords:["victory","recognition","success","acclaim","leadership"],meaning:"A triumphant return. Recognition, public success, and the reward of hard work. Others acknowledge your achievement. Ride the wave — you've earned it.",reversed:"Ego, fall from grace, lack of recognition. Success has gone to someone's head, or deserved recognition is being withheld.",element:"Fire",planet:"Jupiter in Leo",numerology:"6"},
+  {id:28,name:"Seven of Wands",num:"VII",suit:"wands",symbol:"🛡️",keywords:["perseverance","defence","challenge","stamina","conviction"],meaning:"Under siege but holding firm. The Seven of Wands asks you to stand your ground against opposition. Defend your position with conviction — you have the higher ground.",reversed:"Giving up, overwhelmed, overly defensive. The pressure is causing you to cave or lash out unnecessarily.",element:"Fire",planet:"Mars in Leo",numerology:"7"},
+  {id:29,name:"Eight of Wands",num:"VIII",suit:"wands",symbol:"💨",keywords:["movement","speed","progress","communication","swift action"],meaning:"Eight wands fly through the air — swift movement, rapid progress, messages in motion. Things are accelerating. Momentum is on your side. Act quickly.",reversed:"Delays, frustration, miscommunication. Things that should be moving quickly are stuck or misdirected.",element:"Fire",planet:"Mercury in Sagittarius",numerology:"8"},
+  {id:30,name:"Nine of Wands",num:"IX",suit:"wands",symbol:"🩹",keywords:["resilience","persistence","test","last stand","wounded but standing"],meaning:"Battered but unbroken. The Nine of Wands shows someone who has been through a lot but is still standing, still guarding their ground. One last push is needed.",reversed:"Exhaustion, paranoia, giving up. The resilience has tipped into stubbornness or burnout. Rest is needed.",element:"Fire",planet:"Moon in Sagittarius",numerology:"9"},
+  {id:31,name:"Ten of Wands",num:"X",suit:"wands",symbol:"🎒",keywords:["burden","overwork","responsibility","oppression","delegation"],meaning:"A figure carries ten heavy wands, bent under the load. You have taken on too much. This card calls for honest assessment of what you can actually carry — and what needs to be put down or delegated.",reversed:"Dropping the load, dumping responsibility, burnout. Either finally releasing the burden — or collapsing under it.",element:"Fire",planet:"Saturn in Sagittarius",numerology:"10"},
+  {id:32,name:"Page of Wands",num:"Page",suit:"wands",symbol:"🌱",keywords:["enthusiasm","exploration","free spirit","new ideas","messenger"],meaning:"The Page of Wands is bright-eyed and full of creative energy. New ideas, messages of excitement, and the early stirrings of a passionate project. The world is full of possibility.",reversed:"Scattered energy, bad news, setbacks. Ideas that never take root. Enthusiasm without follow-through.",element:"Fire",planet:"",numerology:""},
+  {id:33,name:"Knight of Wands",num:"Knight",suit:"wands",symbol:"🐎",keywords:["action","adventure","impulsiveness","passion","haste"],meaning:"The Knight of Wands charges ahead with fiery passion and little hesitation. Bold, adventurous, sometimes reckless. Enormous energy directed (hopefully) in the right direction.",reversed:"Haste, scattered energy, delays. Recklessness without direction. A situation is moving too fast or burning out.",element:"Fire",planet:"",numerology:""},
+  {id:34,name:"Queen of Wands",num:"Queen",suit:"wands",symbol:"🌻",keywords:["confidence","independence","vibrant","passionate","warm"],meaning:"The Queen of Wands radiates warmth, confidence, and magnetic energy. She is creative, passionate, and boldly herself. An invitation to inhabit your power fully and generously.",reversed:"Jealousy, demands, aggression. The warmth has curdled into controlling energy or a demanding presence.",element:"Fire",planet:"",numerology:""},
+  {id:35,name:"King of Wands",num:"King",suit:"wands",symbol:"👑",keywords:["leadership","vision","entrepreneur","boldness","inspiration"],meaning:"The King of Wands is a natural leader — visionary, bold, and magnetic. He leads by example and inspires others. A mature creative force that channels fire with purpose and direction.",reversed:"Impulsive, domineering, unrealistic. Fire unchecked — arrogance or grandiosity without the wisdom to back it up.",element:"Fire",planet:"",numerology:""},
+
+  // CUPS
+  {id:36,name:"Ace of Cups",num:"Ace",suit:"cups",symbol:"💧",keywords:["new love","emotional beginning","intuition","overflow","compassion"],meaning:"The Ace of Cups is emotional abundance — the start of love, a spiritual awakening, or a deep opening of the heart. Something beautiful is beginning on an emotional or creative level.",reversed:"Emotional blocked, repressed feelings, emptiness. The cup is there but something prevents it from filling.",element:"Water",planet:"",numerology:"1"},
+  {id:37,name:"Two of Cups",num:"II",suit:"cups",symbol:"💑",keywords:["partnership","mutual attraction","connection","harmony","union"],meaning:"Two figures exchange cups — a powerful symbol of mutual attraction, partnership, and emotional harmony. In love, business, or friendship: a meaningful and balanced connection is forming.",reversed:"Imbalance, broken agreements, miscommunication. A partnership is out of sync or falling apart.",element:"Water",planet:"Venus in Cancer",numerology:"2"},
+  {id:38,name:"Three of Cups",num:"III",suit:"cups",symbol:"🥂",keywords:["celebration","friendship","community","joy","reunions"],meaning:"Three figures raise their cups in celebration. Joy, friendship, reunion, and the pleasure of shared community. A time to toast, connect, and enjoy the company of those you love.",reversed:"Overindulgence, gossip, cancelled celebrations. The party energy has soured or there is too much of a good thing.",element:"Water",planet:"Mercury in Cancer",numerology:"3"},
+  {id:39,name:"Four of Cups",num:"IV",suit:"cups",symbol:"🤔",keywords:["contemplation","apathy","re-evaluation","discontent","missed opportunity"],meaning:"A figure sits with arms crossed, staring at three cups while a fourth is offered from a cloud. Withdrawal, boredom, and missing what is being offered. Look up — an opportunity is there.",reversed:"Renewed motivation, awareness, accepting what's offered. Emerging from a period of withdrawal or apathy.",element:"Water",planet:"Moon in Cancer",numerology:"4"},
+  {id:40,name:"Five of Cups",num:"V",suit:"cups",symbol:"😔",keywords:["grief","loss","regret","disappointment","dwelling on the past"],meaning:"Three cups are spilled and mourned, while two remain standing behind the figure's back. This card speaks to loss and grief — real and valid — but also the reminder that not everything is gone.",reversed:"Moving on, acceptance, finding hope after grief. Beginning to turn and see what remains.",element:"Water",planet:"Mars in Scorpio",numerology:"5"},
+  {id:41,name:"Six of Cups",num:"VI",suit:"cups",symbol:"🌼",keywords:["nostalgia","childhood","innocence","gifts","reunion"],meaning:"Two children exchange flowers in a gentle, nostalgic scene. Memories of the past, old friendships, childhood, and the innocence of simpler times. A reunion or return to something familiar.",reversed:"Living in the past, naivety, unwelcome return. Nostalgia has become avoidance of the present.",element:"Water",planet:"Sun in Scorpio",numerology:"6"},
+  {id:42,name:"Seven of Cups",num:"VII",suit:"cups",symbol:"✨",keywords:["fantasy","illusion","wishful thinking","choices","confusion"],meaning:"Seven cups float in the clouds, each holding a different vision. The mind is spinning with fantasies, possibilities, and choices — but not all that glitters is real. Focus is needed.",reversed:"Clarity, making choices, seeing through illusion. The fog is lifting and real priorities are emerging.",element:"Water",planet:"Venus in Scorpio",numerology:"7"},
+  {id:43,name:"Eight of Cups",num:"VIII",suit:"cups",symbol:"🚶",keywords:["walking away","abandonment","search for truth","disappointment","journey"],meaning:"A figure walks away from eight cups, heading toward mountains in the dark. Leaving behind what no longer fulfils, even if it was once meaningful. A brave and necessary departure.",reversed:"Fear of moving on, staying too long, returning. Stuck between leaving and staying — or running from something that actually needs to be faced.",element:"Water",planet:"Saturn in Pisces",numerology:"8"},
+  {id:44,name:"Nine of Cups",num:"IX",suit:"cups",symbol:"😊",keywords:["contentment","satisfaction","wish fulfilled","comfort","gratitude"],meaning:"Known as the 'wish card', the Nine of Cups shows emotional contentment and the satisfaction of wishes fulfilled. Enjoy the good things in your life — they are real and they are enough.",reversed:"Overindulgence, greed, dissatisfaction. The good things are there but they aren't bringing the expected happiness.",element:"Water",planet:"Jupiter in Pisces",numerology:"9"},
+  {id:45,name:"Ten of Cups",num:"X",suit:"cups",symbol:"🌈",keywords:["emotional fulfilment","family","joy","harmony","true happiness"],meaning:"A rainbow arcs over a happy family — the fullest expression of emotional fulfilment. Lasting happiness, harmony, and love. This is the good life, in whatever form it takes for you.",reversed:"Disrupted home, broken family, false happiness. The image of happiness without the substance, or a rift beneath the surface.",element:"Water",planet:"Mars in Pisces",numerology:"10"},
+  {id:46,name:"Page of Cups",num:"Page",suit:"cups",symbol:"🐟",keywords:["emotional messages","intuitive","creative","sensitive","dreamy"],meaning:"The Page of Cups is a dreamy, sensitive soul with a fish that jumps from the cup — representing the unexpected gifts of intuition. Creative messages, emotional news, or an invitation to listen to your inner world.",reversed:"Emotional immaturity, escapism, moodiness. Creative blocks or an inability to handle difficult feelings.",element:"Water",planet:"",numerology:""},
+  {id:47,name:"Knight of Cups",num:"Knight",suit:"cups",symbol:"🦢",keywords:["romance","following the heart","charm","idealism","invitation"],meaning:"The Knight of Cups rides forward with a cup extended — a romantic, idealistic figure who leads with the heart. A message of love, an invitation, or the pursuit of a dream.",reversed:"Moodiness, unrealistic expectations, manipulation. Charm used for the wrong reasons, or idealisation without action.",element:"Water",planet:"",numerology:""},
+  {id:48,name:"Queen of Cups",num:"Queen",suit:"cups",symbol:"🌊",keywords:["empathy","intuition","emotional security","compassion","nurturing"],meaning:"The Queen of Cups is deeply empathic, intuitive, and emotionally secure. She knows her own depths. She offers compassion and reflective listening, and trusts her inner knowing above all else.",reversed:"Emotional overwhelm, codependency, insecurity. The empathy has tipped into absorption — taking on too much of others' pain.",element:"Water",planet:"",numerology:""},
+  {id:49,name:"King of Cups",num:"King",suit:"cups",symbol:"🌊",keywords:["emotional maturity","compassion","diplomacy","balance","wisdom"],meaning:"The King of Cups is calm amid turbulent seas — emotionally wise, compassionate, and diplomatically skilled. He balances heart and mind with mastery. A figure of emotional authority.",reversed:"Emotional manipulation, moodiness, volatility. The emotional intelligence is being used poorly or the King is being overwhelmed by what usually grounds him.",element:"Water",planet:"",numerology:""},
+
+  // SWORDS
+  {id:50,name:"Ace of Swords",num:"Ace",suit:"swords",symbol:"🗡️",keywords:["clarity","truth","breakthrough","new idea","mental force"],meaning:"The Ace of Swords cuts through confusion with clarity and truth. A moment of mental breakthrough, a new idea, or the courage to speak honestly. The mind at its sharpest.",reversed:"Confusion, brutality, bad idea. The blade is present but being used poorly — for cruelty or clouded judgement.",element:"Air",planet:"",numerology:"1"},
+  {id:51,name:"Two of Swords",num:"II",suit:"swords",symbol:"🙈",keywords:["indecision","stalemate","avoidance","deadlock","blocked emotion"],meaning:"A blindfolded figure holds two swords crossed over her heart. Avoidance, stalemate, and the refusal to look at a difficult truth. A decision is being blocked — by fear, by both sides refusing to budge.",reversed:"Indecision ends, information revealed, facing reality. The blindfold comes off and the stalemate breaks.",element:"Air",planet:"Moon in Libra",numerology:"2"},
+  {id:52,name:"Three of Swords",num:"III",suit:"swords",symbol:"💔",keywords:["heartbreak","grief","separation","sorrow","pain"],meaning:"Three swords pierce a heart in a stormy sky. Heartbreak, grief, and the pain of loss or separation. This card doesn't shy away from sorrow — it validates it, while pointing toward eventual healing.",reversed:"Moving on, releasing pain, recovery. The worst has passed or forgiveness is possible.",element:"Air",planet:"Saturn in Libra",numerology:"3"},
+  {id:53,name:"Four of Swords",num:"IV",suit:"swords",symbol:"💤",keywords:["rest","recuperation","retreat","peace","recovery"],meaning:"A knight lies in peaceful rest. Rest and recovery are not laziness — they are necessary. Step back, recuperate, and allow yourself to be still before re-entering the battle.",reversed:"Burnout, stagnation, refusal to rest. Either forced back into action too soon, or the rest has become avoidance.",element:"Air",planet:"Jupiter in Libra",numerology:"4"},
+  {id:54,name:"Five of Swords",num:"V",suit:"swords",symbol:"😏",keywords:["conflict","defeat","hollow victory","hostility","betrayal"],meaning:"A smug figure collects swords while others walk away. A conflict that has been 'won' at great cost — to relationships, integrity, or peace of mind. Is the victory worth the fallout?",reversed:"Reconciliation, moving on, regret. The conflict has ended and both sides are reconsidering. An apology may be possible.",element:"Air",planet:"Venus in Aquarius",numerology:"5"},
+  {id:55,name:"Six of Swords",num:"VI",suit:"swords",symbol:"⛵",keywords:["transition","moving on","calmer waters","escape","gradual healing"],meaning:"A figure and child are ferried to calmer shores. Moving away from turbulence and toward something better — even if the journey is quiet and the grief is still present. Things are improving.",reversed:"Resistance to change, staying in turbulence, unresolved issues. Delayed passage or an unsuccessful attempt to move on.",element:"Air",planet:"Mercury in Aquarius",numerology:"6"},
+  {id:56,name:"Seven of Swords",num:"VII",suit:"swords",symbol:"🤫",keywords:["deception","strategy","trickery","stealth","getting away with it"],meaning:"A figure tiptoes away with stolen swords. Deception, cunning strategy, or going it alone with information others don't have. Sometimes clever; sometimes dishonest — examine the full picture.",reversed:"Coming clean, being caught, rethinking tactics. Secrets may be exposed or a deceptive strategy backfires.",element:"Air",planet:"Moon in Aquarius",numerology:"7"},
+  {id:57,name:"Eight of Swords",num:"VIII",suit:"swords",symbol:"😨",keywords:["restriction","victimhood","fear","mental trap","self-imposed limitation"],meaning:"A bound, blindfolded figure surrounded by swords — yet the bonds are loose and she could walk away. Mental prison, fear, and the belief that you are more stuck than you truly are.",reversed:"Release, seeing clearly, owning your power. The realisation that the cage was never locked.",element:"Air",planet:"Jupiter in Gemini",numerology:"8"},
+  {id:58,name:"Nine of Swords",num:"IX",suit:"swords",symbol:"😰",keywords:["anxiety","nightmares","worry","mental anguish","guilt"],meaning:"The card of 3am thoughts. Anxiety, rumination, guilt, and fear — often worse in the mind than in reality. A reminder that the suffering is real, but so is the possibility of relief.",reversed:"Recovery from anxiety, releasing guilt, seeking help. The mental anguish is beginning to lift.",element:"Air",planet:"Mars in Gemini",numerology:"9"},
+  {id:59,name:"Ten of Swords",num:"X",suit:"swords",symbol:"🌅",keywords:["painful ending","rock bottom","betrayal","defeat","dawn after darkness"],meaning:"A dramatic card — a figure facedown with ten swords in their back. Rock bottom. A painful ending that cannot be reversed. And yet — the sky brightens on the horizon. After the lowest point, only one direction remains.",reversed:"Recovery begins, avoiding the inevitable, lingering pain. Slowly starting to pull out the swords.",element:"Air",planet:"Sun in Gemini",numerology:"10"},
+  {id:60,name:"Page of Swords",num:"Page",suit:"swords",symbol:"🌬️",keywords:["curiosity","communication","quick thinking","vigilance","new ideas"],meaning:"The Page of Swords is alert, sharp-eyed, and always ready with a question or a clever observation. Intellectual curiosity, news, and the energy of someone learning to use the power of their mind.",reversed:"Gossip, hasty words, all talk and no action. Mental energy used poorly — for manipulation or idle chatter.",element:"Air",planet:"",numerology:""},
+  {id:61,name:"Knight of Swords",num:"Knight",suit:"swords",symbol:"⚡",keywords:["ambition","action","direct","fearless","impetuous"],meaning:"The Knight of Swords charges forward with sword raised — fast-moving, direct, fearless, and sometimes reckless. Driven by ideals and intellect, but can run roughshod over feelings.",reversed:"Destructive behaviour, all mouth and no trousers, reckless speech. The charge without the thought.",element:"Air",planet:"",numerology:""},
+  {id:62,name:"Queen of Swords",num:"Queen",suit:"swords",symbol:"🗡️",keywords:["independent","sharp mind","clear boundaries","honest","widowed wisdom"],meaning:"The Queen of Swords has known loss and emerged sharper and clearer for it. She speaks truth without cruelty, holds firm boundaries, and will not be misled. Fierce intelligence and earned wisdom.",reversed:"Cold, bitter, manipulative. The sharpness has become cruelty or the boundaries have become walls.",element:"Air",planet:"",numerology:""},
+  {id:63,name:"King of Swords",num:"King",suit:"swords",symbol:"⚖️",keywords:["authority","intellect","truth","ethics","judgement"],meaning:"The King of Swords rules with sharp intellect and ethical clarity. Impartial, direct, and authoritative. A figure of law, order, or the mind at its most masterful.",reversed:"Manipulative use of power, cold-heartedness, abuse of authority. Intellect without empathy.",element:"Air",planet:"",numerology:""},
+
+  // PENTACLES
+  {id:64,name:"Ace of Pentacles",num:"Ace",suit:"pentacles",symbol:"🌿",keywords:["new financial opportunity","abundance","manifestation","material beginnings","prosperity"],meaning:"The Ace of Pentacles is a golden coin offered from the heavens — a new opportunity for material prosperity, financial beginnings, or the manifestation of something tangible and lasting.",reversed:"Missed opportunities, poor financial planning, greed. The gift is there but not being received or used wisely.",element:"Earth",planet:"",numerology:"1"},
+  {id:65,name:"Two of Pentacles",num:"II",suit:"pentacles",symbol:"🤹",keywords:["balance","adaptability","time management","juggling priorities","flexibility"],meaning:"A juggler keeps two coins in motion. The balancing act of life — managing finances, priorities, time, and energy. Adaptability is key. Keep the rhythm and don't drop the ball.",reversed:"Imbalance, financial disorganisation, overwhelm. Too many plates are spinning and something has to give.",element:"Earth",planet:"Jupiter in Capricorn",numerology:"2"},
+  {id:66,name:"Three of Pentacles",num:"III",suit:"pentacles",symbol:"🏗️",keywords:["teamwork","collaboration","skill","craftsmanship","planning"],meaning:"Craftspeople collaborate on a cathedral. Working together with others who bring complementary skills. Collaboration, quality craftsmanship, and the satisfaction of skilled, purposeful work.",reversed:"Disharmony, poor teamwork, mediocrity. People not working together effectively, or quality being compromised.",element:"Earth",planet:"Mars in Capricorn",numerology:"3"},
+  {id:67,name:"Four of Pentacles",num:"IV",suit:"pentacles",symbol:"💰",keywords:["possessiveness","security","conservatism","materialism","control"],meaning:"A figure clutches coins to his chest and under his feet. Security, stability, and financial prudence — but also the shadow side: hoarding, fear, and refusing to let money flow.",reversed:"Releasing control, generosity, financial instability. Either generosity opens up or financial security is lost.",element:"Earth",planet:"Sun in Capricorn",numerology:"4"},
+  {id:68,name:"Five of Pentacles",num:"V",suit:"pentacles",symbol:"❄️",keywords:["hardship","poverty","financial loss","isolation","illness"],meaning:"Two figures struggle through cold and snow, passing by a lit window. Financial hardship, illness, or a sense of being left in the cold. And yet — the window glows. Help may be closer than it appears.",reversed:"Recovery from hardship, accepting help, improving conditions. Slowly coming in from the cold.",element:"Earth",planet:"Mercury in Taurus",numerology:"5"},
+  {id:69,name:"Six of Pentacles",num:"VI",suit:"pentacles",symbol:"🤲",keywords:["generosity","charity","giving and receiving","fairness","wealth sharing"],meaning:"A wealthy figure gives coins to those in need. Generosity, the balance of giving and receiving, and the circulation of wealth. Are you in the role of giver, receiver, or both?",reversed:"Debt, strings attached, selfishness. Generosity with conditions, or the balance of giving and receiving is off.",element:"Earth",planet:"Moon in Taurus",numerology:"6"},
+  {id:70,name:"Seven of Pentacles",num:"VII",suit:"pentacles",symbol:"🌱",keywords:["patience","investment","long-term thinking","assessment","pause"],meaning:"A gardener pauses to assess their crop. The work has been done — now wait and evaluate. Long-term investment, patience, and the wisdom to know you cannot rush growth.",reversed:"Impatience, poor investment, no reward. The work has not paid off, or the assessment reveals a need to change approach.",element:"Earth",planet:"Saturn in Taurus",numerology:"7"},
+  {id:71,name:"Eight of Pentacles",num:"VIII",suit:"pentacles",symbol:"🔨",keywords:["skill","diligence","craftsmanship","apprenticeship","focus"],meaning:"A craftsperson carefully works on coin after coin, honing their skill. Dedicated practice, mastery through repetition, and the satisfaction of doing work well. Put in the hours.",reversed:"Perfectionism, lack of focus, shoddy work. Either fixating too much on details or not putting in enough care.",element:"Earth",planet:"Sun in Virgo",numerology:"8"},
+  {id:72,name:"Nine of Pentacles",num:"IX",suit:"pentacles",symbol:"🍇",keywords:["abundance","self-sufficiency","luxury","refinement","independence"],meaning:"A figure strolls through a lush garden of abundance. Hard work has created genuine comfort and self-sufficiency. Enjoying the fruits of your labour, alone and content. Independent luxury.",reversed:"Dependency, overwork, financial setbacks. The independence or comfort is not yet fully realised or is being undermined.",element:"Earth",planet:"Venus in Virgo",numerology:"9"},
+  {id:73,name:"Ten of Pentacles",num:"X",suit:"pentacles",symbol:"🏠",keywords:["legacy","family wealth","stability","long-term success","inheritance"],meaning:"Multi-generational wealth, legacy, and the deep security of a family and home built to last. The fullest material realisation — not just financial security, but lasting stability and a meaningful legacy.",reversed:"Family disputes over money, financial failure, unstable foundations. Legacy threatened or contested.",element:"Earth",planet:"Mercury in Virgo",numerology:"10"},
+  {id:74,name:"Page of Pentacles",num:"Page",suit:"pentacles",symbol:"📚",keywords:["ambition","diligence","new skills","student","opportunity"],meaning:"The Page of Pentacles holds a coin aloft, absorbed and curious. A studious, practical young energy. New skills, financial opportunities, the early stages of a material goal. Start small, learn well.",reversed:"Lack of focus, unrealistic, procrastination. The ambition is there but the follow-through is missing.",element:"Earth",planet:"",numerology:""},
+  {id:75,name:"Knight of Pentacles",num:"Knight",suit:"pentacles",symbol:"🐂",keywords:["hardwork","routine","patience","reliability","conservative"],meaning:"The Knight of Pentacles moves slowly but surely — methodical, reliable, and deeply committed to the task. Not flashy, but absolutely dependable. Progress through steady, patient effort.",reversed:"Boredom, stagnation, laziness. The reliability has tipped into rigidity or the work has ground to a halt.",element:"Earth",planet:"",numerology:""},
+  {id:76,name:"Queen of Pentacles",num:"Queen",suit:"pentacles",symbol:"🌾",keywords:["nurturing","practical","abundant","down-to-earth","homemaker"],meaning:"The Queen of Pentacles is warm, practical, and abundantly generous. She creates comfort and security for those around her. Grounded in the physical world, she tends to both people and resources with equal care.",reversed:"Financial insecurity, self-neglect, work-life imbalance. The nurturing has become neglect — either of self or of material responsibilities.",element:"Earth",planet:"",numerology:""},
+  {id:77,name:"King of Pentacles",num:"King",suit:"pentacles",symbol:"💎",keywords:["abundance","security","ambition","reliable","patriarch"],meaning:"The King of Pentacles has built an empire through patience and wisdom. Financial mastery, solid leadership, and the kind of reliable, grounded authority that creates lasting stability. Security in every sense.",reversed:"Materialism, stubbornness, financial corruption. Wealth used for control or security at the expense of everything else.",element:"Earth",planet:"",numerology:""},
+];
+
+// ============================================================
+// SPREADS DATA
+// ============================================================
+const SPREADS = [
+  {
+    id:"single",title:"Single Card",icon:"✦",count:"1 card",
+    desc:"Perfect for daily reflection. One card offers a simple focus or message for the day.",
+    positions:[{num:"1",name:"The Message",meaning:"The theme, energy, or guidance for today. Ask a simple question or set an intention before drawing."}]
+  },
+  {
+    id:"three",title:"Three Card Spread",icon:"◈ ◈ ◈",count:"3 cards",
+    desc:"Versatile and widely used. Can represent Past/Present/Future, Mind/Body/Spirit, Situation/Action/Outcome, and many more.",
+    positions:[
+      {num:"1",name:"Past / Situation",meaning:"What has led to this moment, or the current context and background."},
+      {num:"2",name:"Present / Action",meaning:"The current energy, or the recommended action to take right now."},
+      {num:"3",name:"Future / Outcome",meaning:"The likely direction or outcome if the current path continues."}
+    ]
+  },
+  {
+    id:"celtic",title:"Celtic Cross",icon:"✛",count:"10 cards",
+    desc:"The most iconic spread in tarot. A deep, detailed reading covering the full landscape of a situation.",
+    positions:[
+      {num:"1",name:"The Present",meaning:"The central issue or energy at the heart of the reading."},
+      {num:"2",name:"The Challenge",meaning:"The immediate obstacle or crossing influence."},
+      {num:"3",name:"The Foundation",meaning:"The root cause or past events underpinning the situation."},
+      {num:"4",name:"The Recent Past",meaning:"What is just leaving your life or recently passed."},
+      {num:"5",name:"Possible Outcome",meaning:"One potential future if things continue as they are."},
+      {num:"6",name:"Near Future",meaning:"What is coming in the next few weeks."},
+      {num:"7",name:"Your Attitude",meaning:"How you see yourself or approach the situation."},
+      {num:"8",name:"External Influences",meaning:"How others or the environment affect the situation."},
+      {num:"9",name:"Hopes and Fears",meaning:"What you most hope for — and most fear — in this situation."},
+      {num:"10",name:"Final Outcome",meaning:"The overall likely outcome or the energy around the resolution."}
+    ]
+  },
+  {
+    id:"horseshoe",title:"Five Card Horseshoe",icon:"⊓",count:"5 cards",
+    desc:"A balanced spread covering past influences, present situation, hidden factors, advice, and likely outcome.",
+    positions:[
+      {num:"1",name:"The Past",meaning:"Past influences still affecting the situation."},
+      {num:"2",name:"The Present",meaning:"Current circumstances and energies."},
+      {num:"3",name:"Hidden Factors",meaning:"What may not be immediately visible but is at play."},
+      {num:"4",name:"Advice",meaning:"What the cards suggest you do or consider."},
+      {num:"5",name:"Likely Outcome",meaning:"Where things are heading based on current energy."}
+    ]
+  },
+  {
+    id:"star",title:"The Star Spread",icon:"★",count:"7 cards",
+    desc:"A seven-pointed spread for deeper personal insight — great for exploring a major life question.",
+    positions:[
+      {num:"1",name:"Your Core",meaning:"The central energy you bring to this situation."},
+      {num:"2",name:"What Supports You",meaning:"Resources, people, or energies working in your favour."},
+      {num:"3",name:"What Challenges You",meaning:"The primary obstacle or opposing force."},
+      {num:"4",name:"Your Subconscious",meaning:"Hidden feelings or motivations you may not be acknowledging."},
+      {num:"5",name:"What to Release",meaning:"Something you need to let go of."},
+      {num:"6",name:"What to Embrace",meaning:"Something you need to welcome in."},
+      {num:"7",name:"Highest Guidance",meaning:"The overarching message or spiritual guidance for this question."}
+    ]
+  },
+  {
+    id:"relationship",title:"Relationship Spread",icon:"♡",count:"6 cards",
+    desc:"Explores the dynamics between two people — can be used for romantic, platonic, or professional relationships.",
+    positions:[
+      {num:"1",name:"You",meaning:"Your energy and approach in this relationship."},
+      {num:"2",name:"The Other Person",meaning:"Their energy and approach — as reflected in the cards."},
+      {num:"3",name:"The Connection",meaning:"The nature of the bond between you."},
+      {num:"4",name:"What Helps",meaning:"What strengthens or nourishes this relationship."},
+      {num:"5",name:"What Hinders",meaning:"What creates friction or challenges."},
+      {num:"6",name:"The Path Forward",meaning:"Guidance for how to move forward together — or apart."}
+    ]
+  }
+];
+
+// ============================================================
+// READING TIPS DATA
+// ============================================================
+const TIPS = [
+  {
+    title:"Getting Started with Your Deck",
+    tips:[
+      {title:"Cleanse your deck before using it",body:"Many readers cleanse a new deck — knock on it, shuffle it, leave it in moonlight, or place a crystal on it overnight. There's no right or wrong method; the intention is what matters."},
+      {title:"Keep a beginner's mind",body:"You don't need to memorise all 78 meanings immediately. Start with the Major Arcana (the first 22 cards), then work through each suit. The cards will begin to feel familiar over time."},
+      {title:"Reversed cards",body:"A reversed card (drawn upside down) typically carries a modified or blocked version of the upright meaning — themes of delay, internalisation, or the shadow side. As a beginner, it's perfectly fine to read all cards upright until you're comfortable."}
+    ]
+  },
+  {
+    title:"How to Read Your Own Cards",
+    tips:[
+      {title:"Set a clear intention",body:"Before drawing, hold the question in your mind. It doesn't need to be spoken aloud. The more specific and open the question, the more useful the reading — try 'What do I need to know about X?' rather than 'Will X happen?'"},
+      {title:"Your first instinct matters",body:"Before looking up a meaning, sit with the card for a moment. What does the image make you feel? What jumps out? Your intuitive response is always valid — the book meaning is a guide, not a verdict."},
+      {title:"Journalling amplifies learning",body:"Recording your daily draws and reflections is one of the fastest ways to build intuition. Over time, you'll see patterns, and you'll find your own relationship with each card."},
+      {title:"Avoid daily readings on the same question",body:"If you've drawn on a topic, give it time before asking again. Repeatedly drawing on the same issue can lead to confusion — and the cards often have little patience for it."}
+    ]
+  },
+  {
+    title:"Reading Cards for Other People",
+    tips:[
+      {title:"Ask for permission — and be clear about what you offer",body:"Before reading for someone, make sure they genuinely want it. Make it clear you're offering a reflective tool and a perspective — not a prediction of what will definitely happen."},
+      {title:"Hold space, don't lead",body:"Your role is to reflect the cards' messages and invite the querent to find their own meaning. Ask questions like 'Does any of this resonate with you?' rather than making definitive statements."},
+      {title:"Start positive",body:"Even a challenging spread will contain something constructive. Frame difficult cards as growth opportunities or things to be aware of, not as doom and gloom."},
+      {title:"Read the overall story, not individual cards in isolation",body:"Look at how the cards relate to each other. A difficult card surrounded by positive ones reads very differently than one surrounded by other challenging cards. The spread is a conversation."},
+      {title:"Trust silence",body:"Not every card will have an immediate, obvious meaning for the querent. Sometimes the most powerful thing you can do is sit quietly with a card and let the meaning arrive naturally."},
+      {title:"Pay attention to repeating themes",body:"If multiple cards from the same suit appear, that element is dominant. Multiple Major Arcana cards suggest a significant life moment. Lots of court cards may indicate other people playing a major role."}
+    ]
+  },
+  {
+    title:"Ethics of Reading for Others",
+    tips:[
+      {title:"Never make definitive health, financial, or legal pronouncements",body:"Tarot is a reflective tool, not a substitute for professional advice. If a reading touches on serious medical, financial, or legal matters, always encourage the person to seek qualified support."},
+      {title:"Respect that the future is not fixed",body:"Tarot shows potential paths and present energies — not fixed destiny. Remind querents (and yourself) that they always have agency and choice."},
+      {title:"Handle sensitive topics with care",body:"Themes of death, illness, relationship breakdown, or loss can arise in readings. Approach these with gentleness and compassion — always. The Death card, for example, almost never means literal death."},
+      {title:"Maintain confidentiality",body:"What is shared in a reading stays there. Never gossip about, repeat, or discuss another person's reading without their consent."}
+    ]
+  }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let activeFilter = 'all';
+let fcFilter = 'all';
+let fcDeck = [];
+let fcIndex = 0;
+let fcFlipped = false;
+let fcCorrectCount = 0;
+let dailyCard = null;
+let dailyFlipped = false;
+let journalEntries = JSON.parse(localStorage.getItem('tarot_journal') || '[]');
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ============================================================
+// CARD LIBRARY
+// ============================================================
+function renderCards() {
+  const search = document.getElementById('cardSearch').value.toLowerCase();
+  const grid = document.getElementById('cardsGrid');
+  const filtered = CARDS.filter(c => {
+    const matchFilter = activeFilter === 'all' || c.suit === activeFilter;
+    const matchSearch = !search || c.name.toLowerCase().includes(search) || c.keywords.some(k => k.toLowerCase().includes(search));
+    return matchFilter && matchSearch;
+  });
+  grid.innerHTML = filtered.map(c => `
+    <div class="card-thumb" onclick="openModal(${c.id})">
+      <span class="card-symbol">${c.symbol}</span>
+      <div class="card-num">${c.num}</div>
+      <div class="card-name">${c.name}</div>
+      <div class="card-suit-label">${c.suit === 'major' ? 'Major Arcana' : 'of ' + cap(c.suit)}</div>
+    </div>
+  `).join('');
+}
+
+function filterCards() { renderCards(); }
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCards();
+}
+
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+// ============================================================
+// MODAL
+// ============================================================
+function openModal(id) {
+  const c = CARDS.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('mSymbol').textContent = c.symbol;
+  document.getElementById('mNum').textContent = c.num;
+  document.getElementById('mName').textContent = c.name;
+  document.getElementById('mSuit').textContent = c.suit === 'major' ? 'Major Arcana' : `${cap(c.suit)} · Minor Arcana`;
+  document.getElementById('mKeywords').innerHTML = c.keywords.map(k => `<span class="keyword">${k}</span>`).join('');
+  document.getElementById('mMeaning').textContent = c.meaning;
+  document.getElementById('mReversed').textContent = c.reversed;
+  let els = '';
+  if (c.element) els += `<div class="element-item"><strong>Element</strong>${c.element}</div>`;
+  if (c.planet) els += `<div class="element-item"><strong>Astrology</strong>${c.planet}</div>`;
+  if (c.numerology) els += `<div class="element-item"><strong>Number</strong>${c.numerology}</div>`;
+  document.getElementById('mElements').innerHTML = els;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+// ============================================================
+// DAILY DRAW
+// ============================================================
+const REFLECTIONS = [
+  "How might this card's energy be showing up in your life today?",
+  "What does this card ask you to pay attention to?",
+  "If this card were a message from your wiser self, what would it say?",
+  "Where in your life does this card's theme feel most relevant right now?",
+  "What one small action does this card invite you to take today?"
+];
+
+function drawDailyCard() {
+  const inner = document.getElementById('dailyCardInner');
+  inner.classList.remove('flipped');
+  dailyFlipped = false;
+  document.getElementById('dailyMeaning').classList.remove('show');
+  setTimeout(() => {
+    dailyCard = CARDS[Math.floor(Math.random() * CARDS.length)];
+    const reversed = Math.random() > 0.7;
+    document.getElementById('dailySymbol').textContent = dailyCard.symbol;
+    document.getElementById('dailyName').textContent = dailyCard.name;
+    document.getElementById('dailySuit').textContent = dailyCard.suit === 'major' ? 'Major Arcana' : `${cap(dailyCard.suit)} · Minor Arcana`;
+    const now = new Date();
+    document.getElementById('dailyDate').textContent = now.toLocaleDateString('en-GB', {weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    document.getElementById('dailyOrientation').textContent = reversed ? '↓ Reversed' : '↑ Upright';
+    document.getElementById('dailyMeaningText').innerHTML = `<p>${reversed ? dailyCard.reversed : dailyCard.meaning}</p><div class="keywords mt-8">${dailyCard.keywords.map(k => `<span class="keyword">${k}</span>`).join('')}</div>`;
+    document.getElementById('dailyQuestion').textContent = '✦ ' + REFLECTIONS[Math.floor(Math.random() * REFLECTIONS.length)];
+  }, 350);
+}
+
+function flipDailyCard() {
+  if (!dailyCard) { drawDailyCard(); return; }
+  const inner = document.getElementById('dailyCardInner');
+  if (!dailyFlipped) {
+    inner.classList.add('flipped');
+    dailyFlipped = true;
+    setTimeout(() => document.getElementById('dailyMeaning').classList.add('show'), 400);
+  }
+}
+
+// ============================================================
+// SPREADS
+// ============================================================
+function renderSpreads() {
+  document.getElementById('spreadsList').innerHTML = SPREADS.map(s => `
+    <div class="spread-card" onclick="showSpreadDetail('${s.id}')">
+      <div class="spread-icon">${s.icon}</div>
+      <div class="spread-title">${s.title}</div>
+      <div class="spread-cards-count">${s.count}</div>
+      <div class="spread-desc">${s.desc}</div>
+    </div>
+  `).join('');
+}
+
+function showSpreadDetail(id) {
+  const s = SPREADS.find(x => x.id === id);
+  if (!s) return;
+  const detail = document.getElementById('spreadDetailView');
+  detail.innerHTML = `
+    <button class="back-btn" onclick="hideSpreadDetail()">← Back to Spreads</button>
+    <p class="section-title">${s.title}</p>
+    <p class="section-desc">${s.desc}</p>
+    <div class="spread-layout">
+      ${s.positions.map(p => `
+        <div class="spread-position">
+          <div class="pos-num">Position ${p.num}</div>
+          <div class="pos-name">${p.name}</div>
+          <div class="pos-meaning">${p.meaning}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  document.getElementById('spreadsListView').classList.add('hidden');
+  detail.classList.remove('hidden');
+}
+
+function hideSpreadDetail() {
+  document.getElementById('spreadsListView').classList.remove('hidden');
+  document.getElementById('spreadDetailView').classList.add('hidden');
+}
+
+// ============================================================
+// FLASHCARDS
+// ============================================================
+function buildFcDeck() {
+  const pool = fcFilter === 'all' ? CARDS : CARDS.filter(c => c.suit === fcFilter);
+  fcDeck = [...pool].sort(() => Math.random() - 0.5);
+  fcIndex = 0;
+  fcCorrectCount = 0;
+  fcFlipped = false;
+  updateFcDisplay();
+}
+
+function setFcFilter(f, btn) {
+  fcFilter = f;
+  document.querySelectorAll('#fcFilter .fc-btn').forEach(b => b.classList.remove('primary'));
+  btn.classList.add('primary');
+  buildFcDeck();
+}
+
+function updateFcDisplay() {
+  if (fcDeck.length === 0) return;
+  const c = fcDeck[fcIndex];
+  document.getElementById('flashcardInner').classList.remove('flipped');
+  fcFlipped = false;
+  document.getElementById('fcSymbol').textContent = c.symbol;
+  const hint = c.suit === 'major' ? 'Major Arcana' : `${cap(c.suit)} · Card ${fcIndex+1} of ${fcDeck.length}`;
+  document.getElementById('fcHint').textContent = hint;
+  document.getElementById('fcName').textContent = c.name;
+  document.getElementById('fcSuitLabel').textContent = c.suit === 'major' ? 'Major Arcana' : `${c.num} of ${cap(c.suit)}`;
+  document.getElementById('fcKeywords').innerHTML = c.keywords.slice(0,4).map(k => `<span class="fc-kw">${k}</span>`).join('');
+  document.getElementById('fcProgress').textContent = `Card ${fcIndex + 1} of ${fcDeck.length}`;
+  document.getElementById('fcCorrect').textContent = fcCorrectCount;
+  document.getElementById('fcRemaining').textContent = fcDeck.length - fcIndex;
+  document.getElementById('fcTotal').textContent = fcDeck.length;
+}
+
+function flipFlashcard() {
+  if (!fcFlipped) {
+    document.getElementById('flashcardInner').classList.add('flipped');
+    fcFlipped = true;
+  }
+}
+
+function markFlashcard(correct) {
+  if (correct) fcCorrectCount++;
+  fcIndex++;
+  if (fcIndex >= fcDeck.length) {
+    document.getElementById('fcSymbol').textContent = '✦';
+    document.getElementById('fcHint').textContent = `Round complete! ${fcCorrectCount}/${fcDeck.length} known.`;
+    document.getElementById('flashcardInner').classList.remove('flipped');
+    document.getElementById('fcProgress').textContent = `Deck complete — shuffle to start again`;
+    document.getElementById('fcCorrect').textContent = fcCorrectCount;
+    document.getElementById('fcRemaining').textContent = 0;
+    fcFlipped = false;
+    return;
+  }
+  updateFcDisplay();
+}
+
+function shuffleFlashcards() { buildFcDeck(); }
+
+// ============================================================
+// JOURNAL
+// ============================================================
+function populateJournalCardSelect() {
+  const sel = document.getElementById('jCard');
+  sel.innerHTML = '<option value="">Choose a card...</option>';
+  CARDS.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = c.name + (c.suit !== 'major' ? ` (${cap(c.suit)})` : '');
+    sel.appendChild(opt);
+  });
+}
+
+function saveJournalEntry() {
+  const cardId = document.getElementById('jCard').value;
+  const notes = document.getElementById('jNotes').value.trim();
+  if (!notes) { alert('Please add some notes before saving.'); return; }
+  const card = cardId ? CARDS.find(c => c.id == cardId) : null;
+  const entry = {
+    id: Date.now(),
+    date: new Date().toLocaleDateString('en-GB', {day:'numeric',month:'long',year:'numeric'}),
+    cardName: card ? card.name : 'No specific card',
+    spread: document.getElementById('jSpread').value || 'No specific spread',
+    orientation: document.getElementById('jOrientation').value,
+    question: document.getElementById('jQuestion').value.trim(),
+    notes: notes
+  };
+  journalEntries.unshift(entry);
+  localStorage.setItem('tarot_journal', JSON.stringify(journalEntries));
+  document.getElementById('jCard').value = '';
+  document.getElementById('jSpread').value = '';
+  document.getElementById('jOrientation').value = 'upright';
+  document.getElementById('jQuestion').value = '';
+  document.getElementById('jNotes').value = '';
+  renderJournalEntries();
+}
+
+function deleteJournalEntry(id) {
+  journalEntries = journalEntries.filter(e => e.id !== id);
+  localStorage.setItem('tarot_journal', JSON.stringify(journalEntries));
+  renderJournalEntries();
+}
+
+function renderJournalEntries() {
+  const container = document.getElementById('journalEntries');
+  if (journalEntries.length === 0) {
+    container.innerHTML = '<p class="no-entries">No entries yet — draw a card and start reflecting.</p>';
+    return;
+  }
+  container.innerHTML = journalEntries.map(e => `
+    <div class="journal-entry">
+      <div class="entry-header">
+        <div>
+          <div class="entry-date">${e.date}</div>
+          <div class="entry-card">${e.cardName} · ${e.orientation === 'reversed' ? '↓ Reversed' : '↑ Upright'}</div>
+        </div>
+        <button class="entry-delete" onclick="deleteJournalEntry(${e.id})">✕</button>
+      </div>
+      ${e.spread ? `<div class="entry-spread">${e.spread}</div>` : ''}
+      ${e.question ? `<div class="entry-spread" style="color:var(--gold-dim);font-style:normal">❝ ${e.question} ❞</div>` : ''}
+      <div class="entry-notes">${e.notes.replace(/\n/g,'<br>')}</div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// READING TIPS
+// ============================================================
+function renderTips() {
+  const container = document.getElementById('tipsContent');
+  container.innerHTML = TIPS.map(section => `
+    <div class="tip-section">
+      <div class="tip-section-title">${section.title}</div>
+      ${section.tips.map((t, i) => {
+        const isEthics = section.title.toLowerCase().includes('ethics');
+        return `<div class="${isEthics ? 'ethics-box' : 'tip-block'}">
+          <div class="${isEthics ? 'ethics-title' : 'tip-title'}">${t.title}</div>
+          <div class="tip-body">${t.body}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+drawDailyCard();
+renderCards();
+renderSpreads();
+buildFcDeck();
+populateJournalCardSelect();
+renderJournalEntries();
+renderTips();
+
+// Register service worker for PWA
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js')
+      .catch(err => console.log('SW registration failed:', err));
+  });
+}
+</script>
+</body>
+</html>
